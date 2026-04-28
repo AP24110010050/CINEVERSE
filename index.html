@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineVerse — Movies you'll love</title>
+  <link rel="preconnect" href="https://image.tmdb.org" />
+  <link rel="preconnect" href="https://api.themoviedb.org" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- API key warning banner -->
+  <div id="apiKeyBanner" class="api-banner" hidden>
+    <strong>⚠ TMDB API key not set.</strong>
+    Open <code>script.js</code>, set <code>TMDB_API_KEY</code> at the top of the file,
+    then refresh. Showing demo data for now.
+  </div>
+
+  <!-- Sticky navigation -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="logo" id="logoLink">
+      <span class="logo-icon">▶</span>CINE<span class="logo-accent">VERSE</span>
+    </a>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="home">Home</button>
+      <button class="nav-tab" data-view="watchlist">
+        Watchlist <span class="nav-badge" id="watchlistBadge" hidden>0</span>
+      </button>
+      <button class="nav-tab" data-view="favorites">
+        Favorites <span class="nav-badge" id="favoritesBadge" hidden>0</span>
+      </button>
+      <button class="nav-tab" data-view="recommended">For You</button>
+    </div>
+
+    <div class="nav-right">
+      <div class="search-wrap">
+        <input id="searchInput" type="text" class="search-input"
+               placeholder="Search movies..." autocomplete="off" />
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero section -->
+  <header class="hero" id="hero">
+    <div class="hero-backdrop" id="heroBackdrop"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 class="hero-title" id="heroTitle">Loading…</h1>
+      <div class="hero-meta" id="heroMeta"></div>
+      <p class="hero-description" id="heroDescription"></p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="heroPlayBtn">▶ Play Trailer</button>
+        <button class="btn btn-secondary" id="heroInfoBtn">ⓘ More Info</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- HOME VIEW ============================================ -->
+    <div id="homeView">
+
+      <!-- Recommended (only shown after user rates 4+ on at least one movie) -->
+      <section class="row" id="recsRow" hidden>
+        <h2 class="row-title">✨ Recommended for You</h2>
+        <div class="row-status" id="recsStatus"></div>
+        <div class="grid" id="recsGrid"></div>
+      </section>
+
+      <section class="row">
+        <h2 class="row-title">🔥 Popular Movies</h2>
+        <div class="row-status" id="popularStatus">Loading popular movies…</div>
+        <div class="grid" id="popularGrid"></div>
+      </section>
+
+      <section class="row">
+        <h2 class="row-title">📈 Trending This Week</h2>
+        <div class="row-status" id="trendingStatus">Loading trending…</div>
+        <div class="grid" id="trendingGrid"></div>
+      </section>
+
+      <section class="row">
+        <h2 class="row-title">⭐ Top Rated</h2>
+        <div class="row-status" id="topRatedStatus">Loading top rated…</div>
+        <div class="grid" id="topRatedGrid"></div>
+      </section>
+
+      <section class="row" id="searchSection" hidden>
+        <h2 class="row-title" id="searchTitle">Search results</h2>
+        <div class="row-status" id="searchStatus"></div>
+        <div class="grid" id="searchGrid"></div>
+      </section>
+    </div>
+
+    <!-- WATCHLIST VIEW ======================================= -->
+    <div id="watchlistView" hidden>
+      <section class="row">
+        <div class="row-header">
+          <h2 class="row-title">📌 Your Watchlist</h2>
+          <button class="btn btn-secondary btn-sm" id="clearWatchlistBtn" hidden>Clear all</button>
+        </div>
+        <div class="row-status" id="watchlistStatus"></div>
+        <div class="grid" id="watchlistGrid"></div>
+      </section>
+    </div>
+
+    <!-- FAVORITES VIEW ======================================= -->
+    <div id="favoritesView" hidden>
+      <section class="row">
+        <div class="row-header">
+          <h2 class="row-title">❤ Your Favorites</h2>
+          <button class="btn btn-secondary btn-sm" id="clearFavoritesBtn" hidden>Clear all</button>
+        </div>
+        <div class="row-status" id="favoritesStatus"></div>
+        <div class="grid" id="favoritesGrid"></div>
+      </section>
+    </div>
+
+    <!-- RECOMMENDED VIEW ===================================== -->
+    <div id="recommendedView" hidden>
+      <section class="row">
+        <h2 class="row-title">✨ Recommended for You</h2>
+        <div class="row-status" id="recsFullStatus"></div>
+        <div class="grid" id="recsFullGrid"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ============================================================
+       Movie detail modal
+       ============================================================ -->
+  <div class="modal" id="movieModal" hidden>
+    <div class="modal-backdrop" id="modalBackdropClick"></div>
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+      <div class="modal-banner" id="modalBanner">
+        <div class="modal-banner-actions">
+          <button class="list-btn list-btn-watchlist" id="modalWatchlistBtn"
+                  aria-label="Toggle watchlist" title="Add to Watchlist">
+            <span class="list-btn-icon">+</span>
+            <span class="list-btn-label">Watchlist</span>
+          </button>
+          <button class="list-btn list-btn-favorites" id="modalFavoritesBtn"
+                  aria-label="Toggle favorites" title="Add to Favorites">
+            <span class="list-btn-icon">♡</span>
+            <span class="list-btn-label">Favorite</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <h2 id="modalTitle">Title</h2>
+        <div class="modal-meta" id="modalMeta"></div>
+        <p id="modalOverview"></p>
+
+        <!-- Ratings panel -->
+        <div class="rating-panel">
+          <div class="rating-block">
+            <div class="rating-label">Average rating</div>
+            <div class="rating-value" id="overallRating">—</div>
+            <div class="rating-sub" id="overallSub"></div>
+          </div>
+          <div class="rating-block">
+            <div class="rating-label">Your rating</div>
+            <div class="stars" id="userStars" data-rating="0">
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+            <div class="rating-sub" id="userStarsSub">Click a star to rate</div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="modalPlayBtn">▶ Play Trailer</button>
+        </div>
+
+        <h3 class="section-heading">Top Cast</h3>
+        <div class="cast-row" id="castRow">
+          <div class="row-status">Loading cast…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>CineVerse · Powered by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> · Data saved in this browser</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
